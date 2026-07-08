@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ドイツ語テスト重点対策ツール</title>
+  <style>
+    :root {
+      --bg: #f6f7f2;
+      --panel: #fff;
+      --ink: #1f2a24;
+      --muted: #5e6d64;
+      --line: #d9ded4;
+      --accent: #226b5f;
+      --accent2: #f0b44c;
+      --soft: #e5f1ee;
+      --bad: #9b2c2c;
+      --good: #1d6a41;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 22px clamp(16px, 4vw, 44px);
+    }
+    h1 { margin: 0 0 6px; font-size: clamp(24px, 3vw, 34px); letter-spacing: 0; }
+    .lead { margin: 0; color: var(--muted); max-width: 900px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: calc(100vh - 104px);
+    }
+    nav {
+      background: #fbfcfa;
+      border-right: 1px solid var(--line);
+      padding: 16px;
+    }
+    .nav-label { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+    .tab {
+      width: 100%;
+      min-height: 44px;
+      margin-bottom: 7px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--soft); border-color: #bbd8d1; font-weight: 700; color: #124b43; }
+    main { padding: clamp(16px, 4vw, 34px); max-width: 1120px; width: 100%; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    select, textarea, button { font: inherit; }
+    select, textarea {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+    select { min-height: 44px; padding: 8px 34px 8px 12px; }
+    button {
+      min-height: 44px;
+      border-radius: 8px;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.warn { background: #fff7e6; border-color: #edcf91; color: #704a06; }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: clamp(16px, 3vw, 24px);
+      box-shadow: 0 12px 28px rgba(31, 42, 36, .07);
+    }
+    .tag { display: inline-block; padding: 4px 8px; border-radius: 999px; background: var(--soft); color: #124b43; font-size: 13px; font-weight: 700; }
+    .prompt { margin: 12px 0 12px; font-size: clamp(22px, 3vw, 31px); font-weight: 800; line-height: 1.35; }
+    .meta, .hint, small { color: var(--muted); }
+    textarea { width: 100%; min-height: 126px; resize: vertical; padding: 14px; font-size: 18px; line-height: 1.5; }
+    .answer { display: none; margin-top: 14px; padding: 14px; border-radius: 8px; background: #f4f7f4; border: 1px solid var(--line); }
+    .answer.visible { display: block; }
+    .answer b { display: block; margin-bottom: 4px; }
+    .result { margin-top: 12px; font-weight: 700; }
+    .result.good { color: var(--good); }
+    .result.bad { color: var(--bad); }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fff; }
+    .stat b { display: block; font-size: 24px; }
+    .list { display: grid; gap: 8px; max-height: 520px; overflow: auto; }
+    .item { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #fff; }
+    .item strong { display: block; }
+    .grammar { display: grid; gap: 10px; }
+    .grammar h3 { margin: 10px 0 4px; font-size: 18px; }
+    .print-area { display: none; }
+    @media (max-width: 840px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { border-right: 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .nav-label { grid-column: 1 / -1; }
+      .tab { margin: 0; text-align: center; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      header, nav, .toolbar, .grid { display: none !important; }
+      body { background: #fff; }
+      main { padding: 0; }
+      .print-area { display: block; }
+      .print-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; border-bottom: 1px solid #aaa; padding: 8px 0 28px; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ドイツ語テスト重点対策ツール</h1>
+    <p class="lead">連絡事項に合わせ、基本語彙、第一課Dialog・Lesetext、第二課から第五課のDialog、各課文法に絞った書き取り練習です。</p>
+  </header>
+  <div class="layout">
+    <nav>
+      <p class="nav-label">練習メニュー</p>
+      <button class="tab active" data-mode="write">書き取り</button>
+      <button class="tab" data-mode="flash">暗記カード</button>
+      <button class="tab" data-mode="grammar">文法確認</button>
+      <button class="tab" data-mode="list">全問一覧</button>
+    </nav>
+    <main>
+      <div class="toolbar">
+        <label>範囲 <select id="category"></select></label>
+        <button class="primary" id="nextBtn">次の問題</button>
+        <button id="checkBtn">答え合わせ</button>
+        <button id="showBtn">正解を見る</button>
+        <button class="warn" id="printBtn">印刷用問題</button>
+      </div>
+      <div class="grid">
+        <section class="panel">
+          <span class="tag" id="tag">書き取り</span>
+          <p class="prompt" id="prompt"></p>
+          <p class="meta" id="meta"></p>
+          <textarea id="input" spellcheck="false" placeholder="正解を見る前に、ここへドイツ語を書いてください。"></textarea>
+          <div class="toolbar" style="margin-top: 12px;">
+            <button class="primary" id="checkBtn2">答え合わせ</button>
+            <button id="showBtn2">正解を見る</button>
+          </div>
+          <p class="result" id="result"></p>
+          <div class="answer" id="answerBox"><b id="answerLabel">正解</b><div id="answer"></div><small id="note"></small></div>
+        </section>
+        <aside class="panel">
+          <div class="stats">
+            <div class="stat"><span>解答</span><b id="total">0</b></div>
+            <div class="stat"><span>正解</span><b id="ok">0</b></div>
+            <div class="stat"><span>要復習</span><b id="missCount">0</b></div>
+          </div>
+          <p><strong>今回の重点</strong></p>
+          <p class="hint">第二課から第五課はDialogが範囲です。Lesetextは第一課だけ残しています。基礎語彙は単独で書けるまで反復してください。</p>
+          <div class="list" id="misses"></div>
+        </aside>
+      </div>
+      <section class="panel print-area" id="printArea"></section>
+    </main>
+  </div>
+  <script>
+    const cards = [
+      ["基本語彙: あいさつ", "やあ", "Hallo!", ""],
+      ["基本語彙: あいさつ", "おはよう", "Guten Morgen!", ""],
+      ["基本語彙: あいさつ", "こんにちは", "Guten Tag!", ""],
+      ["基本語彙: あいさつ", "こんばんは", "Guten Abend!", ""],
+      ["基本語彙: あいさつ", "おやすみなさい", "Gute Nacht!", ""],
+      ["基本語彙: あいさつ", "さようなら", "Auf Wiedersehen!", ""],
+      ["基本語彙: あいさつ", "バイバイ", "Tschüs!", "ü を落とさない"],
+      ["基本語彙: あいさつ", "またあとで", "Bis später!", "ä に注意"],
+      ["基本語彙: あいさつ", "また明日", "Bis morgen!", ""],
+      ["基本語彙: あいさつ", "また来週", "Bis nächste Woche!", "nächste に注意"],
+      ["基本語彙: あいさつ", "お元気ですか / 元気?", "Wie geht es Ihnen / dir?", ""],
+      ["基本語彙: あいさつ", "ありがとう、元気です。あなたは / 君は?", "Danke, gut. Und Ihnen / dir?", ""],
+      ["基本語彙: あいさつ", "どうもありがとう / どういたしまして", "Danke schön! - Bitte schön!", ""],
+      ["基本語彙: あいさつ", "すみません / 大丈夫です", "Entschuldigung! - Macht nichts. / Kein Problem.", ""],
+      ["基本語彙: あいさつ", "楽しんでね / ありがとう、あなたも", "Viel Spaß! - Danke, gleichfalls!", "ß に注意"],
+
+      ["基本語彙: 曜日", "月曜日", "Montag", ""],
+      ["基本語彙: 曜日", "火曜日", "Dienstag", ""],
+      ["基本語彙: 曜日", "水曜日", "Mittwoch", ""],
+      ["基本語彙: 曜日", "木曜日", "Donnerstag", ""],
+      ["基本語彙: 曜日", "金曜日", "Freitag", ""],
+      ["基本語彙: 曜日", "土曜日", "Samstag", ""],
+      ["基本語彙: 曜日", "日曜日", "Sonntag", ""],
+      ["基本語彙: 季節", "春 / 夏 / 秋 / 冬", "Frühling / Sommer / Herbst / Winter", ""],
+      ["基本語彙: 月", "1月から12月", "Januar, Februar, März, April, Mai, Juni, Juli, August, September, Oktober, November, Dezember", ""],
+      ["基本語彙: 数字", "0, 1, 2, 3, 4, 5", "null, eins, zwei, drei, vier, fünf", ""],
+      ["基本語彙: 数字", "6, 7, 8, 9, 10", "sechs, sieben, acht, neun, zehn", ""],
+      ["基本語彙: 数字", "11, 12, 13, 14, 15", "elf, zwölf, dreizehn, vierzehn, fünfzehn", ""],
+      ["基本語彙: 数字", "16, 17, 18, 19, 20", "sechzehn, siebzehn, achtzehn, neunzehn, zwanzig", ""],
+      ["基本語彙: 数字", "21, 22, 30, 40, 50", "einundzwanzig, zweiundzwanzig, dreißig, vierzig, fünfzig", ""],
+
+      ["Lektion 1 Dialog", "こんにちは、私はミアです。君は?", "Hallo, ich heiße Mia. Und du?", ""],
+      ["Lektion 1 Dialog", "はじめまして。私はカナで、日本から来ました。", "Freut mich. Ich bin Kana und komme aus Japan.", ""],
+      ["Lektion 1 Dialog", "本当? 私はここで日本学を勉強しています。", "Echt? Ich studiere hier Japanologie.", ""],
+      ["Lektion 1 Dialog", "君は何を勉強していますか?", "Was studierst du?", ""],
+      ["Lektion 1 Dialog", "私は建築を勉強しています。", "Ich studiere Architektur.", ""],
+      ["Lektion 1 Dialog", "カナ、こちらはマックスです。", "Kana, das ist Max.", ""],
+      ["Lektion 1 Dialog", "彼はピアノが上手です。", "Er spielt gut Klavier.", ""],
+      ["Lektion 1 Dialog", "すてきですね。", "Wie schön!", ""],
+      ["Lektion 1 Dialog", "カナもピアノを弾きますか?", "Spielst du auch Klavier, Kana?", ""],
+      ["Lektion 1 Dialog", "いいえ、残念ながら。でも私はK-Popをよく聞きます。", "Nein, leider nicht. Aber ich höre gern K-Pop.", ""],
+      ["Lektion 1 Lesetext", "カナは日本人女性で、チューリヒで建築を勉強しています。", "Kana ist Japanerin und studiert Architektur in Zürich.", ""],
+      ["Lektion 1 Lesetext", "ミアは日本学を勉強しています。", "Mia studiert Japanologie.", ""],
+      ["Lektion 1 Lesetext", "マックスも学生です。彼はピアノが上手です。", "Max ist auch Student. Er spielt gut Klavier.", ""],
+      ["Lektion 1 Lesetext", "カナは残念ながらピアノを弾きませんが、K-Popをよく聞きます。", "Klavier spielt Kana leider nicht, aber sie hört gern K-Pop.", ""],
+      ["Lektion 1 Lesetext", "今、彼らは学生寮に住んでいます。", "Jetzt wohnen sie im Studentenheim.", ""],
+
+      ["Lektion 2 Dialog", "それは何ですか、カナ?", "Was ist das, Kana?", ""],
+      ["Lektion 2 Dialog", "それは動物ビデオです。私は動物が好きです。", "Das sind Tiervideos. Ich mag Tiere.", ""],
+      ["Lektion 2 Dialog", "日本でペットを飼っていますか?", "Hast du in Japan ein Haustier?", ""],
+      ["Lektion 2 Dialog", "はい、私は犬、ダックスフントを飼っています。", "Ja, ich habe einen Hund, einen Dackel.", "4格 einen"],
+      ["Lektion 2 Dialog", "彼の名前はルッキーです。", "Er heißt Lucky.", ""],
+      ["Lektion 2 Dialog", "私もペットを飼っています。犬2匹と猫1匹です。", "Ich habe auch Haustiere, zwei Hunde und eine Katze.", ""],
+      ["Lektion 2 Dialog", "何を買うの?", "Was kaufst du?", ""],
+      ["Lektion 2 Dialog", "私は野菜が必要です。", "Ich brauche Gemüse.", ""],
+      ["Lektion 2 Dialog", "ズッキーニ1本、パプリカ2個、玉ねぎ4個、じゃがいも10個。", "eine Zucchini, zwei Paprikas, vier Zwiebeln und zehn Kartoffeln", ""],
+      ["Lektion 2 Dialog", "私は今日、牛乳、チーズ、ヨーグルトを買います。", "Ich kaufe heute Milch, Käse und Joghurt.", ""],
+      ["Lektion 2 Dialog", "君は乳製品だけ買うの?", "Kaufst du nur Milchprodukte?", ""],
+      ["Lektion 2 Dialog", "それ以外に果物も必要です。", "Sonst brauche ich noch Obst.", ""],
+      ["Lektion 2 Dialog", "オレンジかリンゴ。", "Orangen oder Äpfel.", ""],
+
+      ["Lektion 3 Dialog", "見て、ここに私の家族写真があります。", "Schau mal, hier ist mein Familienfoto!", ""],
+      ["Lektion 3 Dialog", "これは私の兄ペーターです。", "Das ist mein Bruder Peter.", ""],
+      ["Lektion 3 Dialog", "彼は今ベルリンに住んでいて、もうすぐチューリヒにも来ます。", "Er lebt jetzt in Berlin und kommt bald auch nach Zürich.", ""],
+      ["Lektion 3 Dialog", "彼は休暇ですか?", "Macht er Urlaub?", ""],
+      ["Lektion 3 Dialog", "いいえ、彼はここで仕事を探しています。", "Nein, er sucht hier einen Job.", ""],
+      ["Lektion 3 Dialog", "君には兄弟姉妹がいませんよね?", "Du hast keine Geschwister, oder?", ""],
+      ["Lektion 3 Dialog", "でも、私は妹がいます。", "Doch, ich habe eine Schwester.", "否定疑問への肯定は doch"],
+      ["Lektion 3 Dialog", "彼女はまだ生徒で、いつもマンガを読んでいます。", "Sie ist noch Schülerin und liest immer Mangas.", ""],
+      ["Lektion 3 Dialog", "君もマンガを読むのが好きですか?", "Liest du auch gern Mangas?", ""],
+      ["Lektion 3 Dialog", "それほどでもありません。私はよく推理小説を読みます。", "Nicht so sehr. Ich lese oft Krimis.", ""],
+      ["Lektion 3 Dialog", "映画を見るのは好きですか?", "Siehst du gern Filme?", ""],
+      ["Lektion 3 Dialog", "はい、私は宮崎駿のファンです。", "Ja, ich bin ein Hayao Miyazaki-Fan.", ""],
+      ["Lektion 3 Dialog", "彼のアニメは私もとても好きです。", "Seine Animes sehe ich auch sehr gern.", ""],
+      ["Lektion 3 Dialog", "彼の映画はヨーロッパでも人気がありますか?", "Sind seine Filme auch in Europa beliebt?", ""],
+      ["Lektion 3 Dialog", "もちろん。私はそれらをすばらしいと思います。", "Natürlich. Ich finde sie fantastisch.", ""],
+      ["Lektion 3 Dialog", "となりのトトロは私のお気に入りの映画です。", "\"Mein Nachbar Totoro\" ist mein Lieblingsfilm.", ""],
+      ["Lektion 3 Dialog", "この映画を私は面白いと思います。", "Diesen Film finde ich interessant.", ""],
+
+      ["Lektion 4 Dialog", "明日一緒にベルンを訪ねませんか?", "Besuchen wir morgen zusammen Bern?", ""],
+      ["Lektion 4 Dialog", "そこにはパウル・クレー・センターがあります。", "Dort gibt es das Zentrum Paul Klee.", "es gibt + 4格"],
+      ["Lektion 4 Dialog", "はい、喜んで。", "Ja, gern!", ""],
+      ["Lektion 4 Dialog", "パウル・クレーは私の好きな画家です。", "Paul Klee ist mein Lieblingsmaler.", ""],
+      ["Lektion 4 Dialog", "私たちはまず電車でベルンへ行き、それからバスでさらに行きます。", "Wir fahren zuerst mit dem Zug nach Bern und dann weiter mit dem Bus.", ""],
+      ["Lektion 4 Dialog", "美術館の建築はとても現代的です。", "Die Architektur des Museums ist sehr modern.", ""],
+      ["Lektion 4 Dialog", "部屋の雰囲気は快適です。", "Die Atmosphäre der Räume ist angenehm.", ""],
+      ["Lektion 4 Dialog", "それはとてもよさそうですね。", "Das klingt sehr schön.", ""],
+      ["Lektion 4 Dialog", "クレーの作品をどう思いますか?", "Wie findest du die Werke von Klee?", ""],
+      ["Lektion 4 Dialog", "それは明日言います。", "Das sage ich dir morgen!", ""],
+      ["Lektion 4 Dialog", "のどが渇きました。何か飲みませんか?", "Ich habe Durst. Trinken wir etwas?", ""],
+      ["Lektion 4 Dialog", "私は完全に疲れていて、コーヒーが必要です。", "Ich bin total kaputt und brauche einen Kaffee.", ""],
+      ["Lektion 4 Dialog", "カフェに行きませんか?", "Gehen wir ins Café?", ""],
+      ["Lektion 4 Dialog", "駅の近くにテラス付きのカフェがあります。", "In der Nähe vom Bahnhof gibt es ein Café mit Terrasse.", ""],
+      ["Lektion 4 Dialog", "そこのケーキはとても人気があります。", "Der Kuchen dort ist sehr beliebt.", ""],
+      ["Lektion 4 Dialog", "特にチーズケーキはすごくおいしいです。", "Besonders der Käsekuchen ist super lecker.", ""],
+      ["Lektion 4 Dialog", "私はチーズケーキが大好きです。", "Ich liebe Käsekuchen.", ""],
+
+      ["Lektion 5 Dialog", "週末、私は日本からの友人たちとハイジドルフ周辺でハイキングをするつもりです。", "Am Wochenende will ich mit Freunden aus Japan eine Wanderung rund ums Heididorf machen.", ""],
+      ["Lektion 5 Dialog", "一緒に来ますか?", "Kommst du mit?", ""],
+      ["Lektion 5 Dialog", "それはすばらしいですね、でも残念ながら私はできません。", "Das klingt toll, aber ich kann leider nicht.", ""],
+      ["Lektion 5 Dialog", "私は祖母を手伝わなければなりません。", "Ich muss meiner Großmutter helfen.", ""],
+      ["Lektion 5 Dialog", "残念です。", "Schade!", ""],
+      ["Lektion 5 Dialog", "次回はうまくいくかもしれません。", "Vielleicht klappt es beim nächsten Mal.", ""],
+      ["Lektion 5 Dialog", "ハイキングに登山靴を履くべきだと思いますか?", "Meinst du, ich soll meine Wanderschuhe für die Wanderung anziehen?", ""],
+      ["Lektion 5 Dialog", "サングラスと日焼け止めを忘れてはいけません。", "Du darfst deine Sonnenbrille und Sonnencreme nicht vergessen!", ""],
+      ["Lektion 5 Dialog", "山では太陽が強く照ります。", "In den Bergen scheint die Sonne stark.", ""],
+      ["Lektion 5 Dialog", "心配しないで、私はそれらを持っていきます。", "Keine Sorge, ich nehme sie mit.", ""],
+      ["Lektion 5 Dialog", "私はあと帽子だけ必要です。", "Ich brauche nur noch einen Hut.", ""],
+      ["Lektion 5 Dialog", "君は傘も持っていかなければなりません。", "Du musst auch einen Regenschirm mitnehmen.", ""],
+      ["Lektion 5 Dialog", "山の天気は本当に変わりやすいです。", "Das Wetter in den Bergen ist wirklich wechselhaft.", ""],
+      ["Lektion 5 Dialog", "君はよく知っていますね。", "Du weißt aber gut Bescheid.", ""],
+      ["Lektion 5 Dialog", "日本でもハイキングに行きますか?", "Gehst du auch in Japan wandern?", ""],
+      ["Lektion 5 Dialog", "それほど頻繁ではありません。", "Nicht so oft.", ""],
+      ["Lektion 5 Dialog", "でもスイスではハイキングを本当に楽しみたいです。", "Aber in der Schweiz möchte ich das Wandern richtig genießen.", ""],
+      ["Lektion 5 Dialog", "いい考えです。楽しんできてね。", "Gute Idee! Viel Spaß!", ""]
+    ].map((row, i) => ({ id: i + 1, category: row[0], prompt: row[1], answer: row[2], note: row[3] }));
+
+    const grammar = [
+      ["Lektion 1", "動詞は主語で形が変わる。ich heiße / du heißt / ich studiere / du studierst。疑問文では Was studierst du? のように動詞が2番目または先頭に来る。"],
+      ["Lektion 1", "女性の国籍・身分は -in が付くことが多い。Japaner -> Japanerin, Student -> Studentin."],
+      ["Lektion 2", "haben + 4格に注意。ein Hund ではなく ich habe einen Hund。eine Katze は形が同じ。"],
+      ["Lektion 2", "並列表現: und, oder, nicht nur ..., sondern auch ..., weder ... noch ... をセットで覚える。"],
+      ["Lektion 3", "所有表現: mein Bruder, meine Schwester, ihr Familienfoto, ihre Schwester。名詞の性に合わせる。"],
+      ["Lektion 3", "返事: 普通の疑問文に肯定なら ja、否定疑問に肯定なら doch、否定なら nein。"],
+      ["Lektion 4", "es gibt + 4格 = ...がある。Dort gibt es das Zentrum Paul Klee. / Es gibt ein Café."],
+      ["Lektion 4", "移動手段は mit dem Zug / mit dem Bus。場所表現は in der Nähe vom Bahnhof。"],
+      ["Lektion 5", "話法の助動詞の後ろは不定詞。will machen, muss helfen, soll anziehen, darf nicht vergessen, möchte genießen。"],
+      ["Lektion 5", "分離動詞に注意。mitkommen, mitnehmen などは文中で分かれることがある。Kommst du mit? / Ich nehme sie mit."]
+    ];
+
+    const state = {
+      mode: "write",
+      category: "連絡事項の全範囲",
+      current: null,
+      total: Number(localStorage.getItem("focusTotal") || 0),
+      ok: Number(localStorage.getItem("focusOk") || 0),
+      misses: JSON.parse(localStorage.getItem("focusMisses") || "[]")
+    };
+    const el = id => document.getElementById(id);
+    const cats = ["連絡事項の全範囲", ...new Set(cards.map(c => c.category))];
+    el("category").innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+
+    function pool() { return state.category === "連絡事項の全範囲" ? cards : cards.filter(c => c.category === state.category); }
+    function normalize(s) { return s.trim().replace(/[“”]/g, "\"").replace(/[‘’]/g, "'").replace(/\s+/g, " ").replace(/\s+([,.!?;:])/g, "$1"); }
+    function save() {
+      localStorage.setItem("focusTotal", state.total);
+      localStorage.setItem("focusOk", state.ok);
+      localStorage.setItem("focusMisses", JSON.stringify(state.misses.slice(0, 40)));
+    }
+    function renderStats() {
+      el("total").textContent = state.total;
+      el("ok").textContent = state.ok;
+      el("missCount").textContent = state.misses.length;
+      el("misses").innerHTML = state.misses.length ? state.misses.map(c => `<div class="item"><small>${c.category}</small><strong>${c.prompt}</strong><div>${c.answer}</div></div>`).join("") : `<div class="item"><strong>まだありません</strong><small>間違えた問題がここに残ります。</small></div>`;
+    }
+    function next() {
+      const p = pool();
+      state.current = p[Math.floor(Math.random() * p.length)];
+      el("tag").textContent = state.mode === "flash" ? "暗記カード" : "書き取り";
+      el("prompt").textContent = state.current.prompt;
+      el("meta").textContent = `${state.current.category} / ${state.current.id}`;
+      el("input").value = "";
+      el("input").style.display = state.mode === "flash" ? "none" : "block";
+      el("answerBox").classList.remove("visible");
+      el("answerLabel").textContent = "正解";
+      el("answer").textContent = state.current.answer;
+      el("note").textContent = state.current.note || "";
+      el("result").textContent = "";
+      el("result").className = "result";
+      renderPrint();
+      if (state.mode !== "flash") el("input").focus();
+    }
+    function check() {
+      if (!state.current) return;
+      state.total++;
+      if (normalize(el("input").value) === normalize(state.current.answer)) {
+        state.ok++;
+        el("result").textContent = "正解。紙でも同じ形で書けるように、もう一度だけ手で書くと定着します。";
+        el("result").className = "result good";
+      } else {
+        el("result").textContent = "不一致。大文字、ウムラウト、語順、冠詞を確認してください。";
+        el("result").className = "result bad";
+        state.misses = [state.current, ...state.misses.filter(m => m.id !== state.current.id)];
+        el("answerBox").classList.add("visible");
+      }
+      save(); renderStats();
+    }
+    function show() {
+      el("answerBox").classList.add("visible");
+      el("result").textContent = "正解を見たら、入力欄を空にしてもう一度書いてください。";
+      el("result").className = "result";
+    }
+    function renderGrammar() {
+      el("tag").textContent = "文法確認";
+      el("prompt").textContent = "各課の文法事項";
+      el("meta").textContent = "連絡事項で再確認指定あり";
+      el("input").style.display = "none";
+      el("answerBox").classList.add("visible");
+      el("answerLabel").textContent = "確認リスト";
+      el("answer").innerHTML = `<div class="grammar">${grammar.map(g => `<div class="item"><h3>${g[0]}</h3><div>${g[1]}</div></div>`).join("")}</div>`;
+      el("note").textContent = "";
+      el("result").textContent = "";
+    }
+    function renderList() {
+      const p = pool();
+      el("tag").textContent = "全問一覧";
+      el("prompt").textContent = `${state.category}の問題`;
+      el("meta").textContent = `${p.length}問`;
+      el("input").style.display = "none";
+      el("answerBox").classList.add("visible");
+      el("answerLabel").textContent = "問題一覧";
+      el("answer").innerHTML = `<div class="list" style="max-height:none">${p.map(c => `<div class="item"><small>${c.category}</small><strong>${c.prompt}</strong><div>${c.answer}</div>${c.note ? `<small>${c.note}</small>` : ""}</div>`).join("")}</div>`;
+      el("note").textContent = "";
+      el("result").textContent = "";
+    }
+    function renderPrint() {
+      const p = pool();
+      el("printArea").innerHTML = `<h2>${state.category} 書き取り問題</h2>` + p.map(c => `<div class="print-row"><div><strong>${c.category}</strong><br>${c.prompt}</div><div>ドイツ語:<br><br></div></div>`).join("");
+    }
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      if (mode === "grammar") renderGrammar();
+      else if (mode === "list") renderList();
+      else next();
+    }
+    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    el("category").addEventListener("change", e => { state.category = e.target.value; state.mode === "grammar" ? renderGrammar() : state.mode === "list" ? renderList() : next(); });
+    el("nextBtn").addEventListener("click", next);
+    el("checkBtn").addEventListener("click", check);
+    el("checkBtn2").addEventListener("click", check);
+    el("showBtn").addEventListener("click", show);
+    el("showBtn2").addEventListener("click", show);
+    el("printBtn").addEventListener("click", () => { renderPrint(); window.print(); });
+    renderStats();
+    next();
+  </script>
+</body>
+</html>
